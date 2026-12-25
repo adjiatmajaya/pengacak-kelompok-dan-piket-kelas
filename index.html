@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pengacak Kelompok &amp; Piket Kelas</title>
+  <!-- Favicon memakai logo resmi CDN -->
+  <link rel="icon" type="image/png" href="https://adjiatmajaya.github.io/assets/logo-jaya-icon.png">
+  <link rel="apple-touch-icon" href="https://adjiatmajaya.github.io/assets/logo-jaya-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Area pop up pesan (toast), disembunyikan saat cetak/PDF -->
+  <div id="toast-container" class="toast-container no-print" role="status" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Navbar 3 bagian selaras dengan Calculator UMKM & portofolio -->
+  <header class="navbar no-print">
+    <div class="navbar-inner">
+      <a class="nav-brand" href="https://adjiatmajaya.github.io" target="_blank" rel="noopener noreferrer">
+        Muhamad Adji Atmajaya
+      </a>
+
+      <a class="nav-logo-link" href="#top" aria-label="Pengacak Kelompok dan Piket Kelas">
+        <img
+          class="nav-logo"
+          src="https://adjiatmajaya.github.io/assets/logo-jaya-icon.png"
+          alt="Logo Jaya"
+          width="36"
+          height="36"
+        >
+      </a>
+
+      <nav class="nav-actions" aria-label="Navigasi utama">
+        <a class="nav-link" href="https://adjiatmajaya.github.io" target="_blank" rel="noopener noreferrer">Portofolio</a>
+        <button id="btn-panduan" class="nav-guide-btn" type="button" aria-haspopup="dialog" aria-controls="modal-panduan">
+          <!-- Ikon buku terbuka (inline SVG, tanpa CDN tambahan) -->
+          <svg class="nav-guide-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+          <span>Panduan</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero header ala Calculator UMKM -->
+  <div id="top" class="page-head no-print">
+    <span class="hero-badge">100% Client-Side &bull; Tanpa Backend</span>
+    <h1>Pengacak Kelompok &amp; Piket Kelas</h1>
+    <!-- Subjudul selaras gaya Calculator UMKM -->
+    <p class="hero-subtitle">Bagi kelompok dan jadwal piket secara adil tanpa pasangan berulang, siap kirim ke WhatsApp atau PDF.</p>
+  </div>
+
+  <main class="layout">
+    <!-- Panel 1: Pengaturan -->
+    <section class="panel no-print" aria-labelledby="h-input">
+      <h2 id="h-input">1. Pengaturan</h2>
+
+      <label for="judul">Judul (muncul di pesan WhatsApp &amp; PDF)</label>
+      <input id="judul" type="text" maxlength="60" placeholder="Contoh: Kelompok Biologi XI-3">
+
+      <label for="nama">Daftar nama (satu nama per baris)</label>
+      <textarea id="nama" rows="9" placeholder="Andi&#10;Budi&#10;Citra&#10;Dewi"></textarea>
+      <p class="hint mono" id="info-nama">0 nama aktif</p>
+
+      <label for="absen">Tidak hadir hari ini (opsional, satu per baris — tambah alasan pakai "kutip", (kurung), atau " - ")</label>
+      <textarea id="absen" rows="2" placeholder="Contoh:&#10;Budi &quot;izin&quot;&#10;Citra (sakit)"></textarea>
+
+      <fieldset>
+        <legend>Mode</legend>
+        <label class="inline"><input type="radio" name="mode" value="kelompok" checked> Kelompok</label>
+        <label class="inline"><input type="radio" name="mode" value="piket"> Piket mingguan</label>
+      </fieldset>
+
+      <div id="opsi-kelompok">
+        <fieldset>
+          <legend>Pembagian</legend>
+          <label class="inline"><input type="radio" name="by" value="jumlah" checked> Jumlah kelompok</label>
+          <label class="inline"><input type="radio" name="by" value="isi"> Anggota per kelompok</label>
+          <label for="nilai">Nilai</label>
+          <input id="nilai" type="number" min="1" max="50" value="6">
+        </fieldset>
+      </div>
+
+      <div id="opsi-piket" hidden>
+        <fieldset>
+          <legend>Hari piket</legend>
+          <div class="days" id="hari"></div>
+        </fieldset>
+        <label for="tugas">Daftar tugas (satu per baris, opsional)</label>
+        <textarea id="tugas" rows="4" placeholder="Menyapu lantai&#10;Menghapus papan tulis&#10;Membuang sampah"></textarea>
+      </div>
+
+      <label for="pisah">Jangan disatukan (opsional). Format: Nama A, Nama B. Satu aturan per baris.</label>
+      <textarea id="pisah" rows="3" placeholder="Andi, Budi"></textarea>
+
+      <div class="row">
+        <button id="btn-acak" class="primary" type="button">Acak</button>
+      </div>
+      <p class="hint">Tombol Acak hanya membuat pratinjau. Riwayat baru bertambah saat kamu menekan "Kunci hasil".</p>
+    </section>
+
+    <!-- Panel 2: Hasil -->
+    <section class="panel" aria-labelledby="h-hasil">
+      <h2 id="h-hasil" class="no-print">2. Hasil</h2>
+      <div id="statistik" class="stats no-print"></div>
+
+      <!-- Header khusus saat cetak/PDF -->
+      <div id="print-header" class="print-only">
+        <h2 id="judul-cetak"></h2>
+        <p id="tanggal-cetak"></p>
+      </div>
+
+      <div id="hasil" class="cards">
+        <p class="empty">Belum ada hasil. Isi nama lalu tekan Acak.</p>
+      </div>
+
+      <div class="row no-print" id="aksi" hidden>
+        <button id="btn-kunci" class="primary" type="button">Kunci hasil</button>
+        <button id="btn-salin" type="button">Salin untuk WhatsApp</button>
+        <button id="btn-wa" type="button">Kirim ke WhatsApp</button>
+        <button id="btn-pdf" type="button">Simpan PDF</button>
+      </div>
+
+      <details class="no-print" id="detail-wa" hidden>
+        <summary>Pratinjau teks WhatsApp</summary>
+        <pre id="teks-wa"></pre>
+      </details>
+
+      <div class="no-print data-box">
+        <h3>Data &amp; riwayat</h3>
+        <p class="hint mono" id="info-riwayat"></p>
+        <div class="row">
+          <button id="btn-reset-riwayat" type="button">Reset riwayat</button>
+          <button id="btn-hapus" type="button" class="danger">Hapus semua data</button>
+        </div>
+        <p class="hint">Semua data hanya tersimpan di browser perangkat ini (localStorage) dan tidak dikirim ke server.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pop up Buku Panduan (disembunyikan saat awal dan saat cetak/PDF) -->
+  <div id="modal-panduan" class="modal-backdrop no-print" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-panduan-title">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <svg class="modal-title-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+          <h2 id="modal-panduan-title">Buku Panduan Penggunaan</h2>
+        </div>
+        <button id="btn-close-panduan" class="modal-close" type="button" aria-label="Tutup panduan">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="guide-block">
+          <h3>1. Langkah Cepat</h3>
+          <ol>
+            <li>Isi <strong>Judul</strong> (opsional) supaya pesan WhatsApp dan nama file PDF rapi.</li>
+            <li>Masukkan <strong>Daftar nama</strong>, satu nama per baris.</li>
+            <li>Pilih mode <strong>Kelompok</strong> (jumlah kelompok atau anggota per kelompok) atau <strong>Piket mingguan</strong> (pilih hari dan tugas opsional).</li>
+            <li>Tekan <strong>Acak</strong> untuk melihat pratinjau hasil. Jika belum cocok, tekan lagi setelah jeda selesai.</li>
+            <li>Tekan <strong>Kunci hasil</strong> agar susunan masuk ke riwayat dan putaran berikutnya menghindari pasangan yang sama.</li>
+          </ol>
+        </div>
+
+        <div class="guide-block">
+          <h3>2. Siswa Tidak Hadir &amp; Alasan Izin</h3>
+          <p>Nama di kolom <strong>Tidak hadir hari ini</strong> tetap ikut masuk ke hasil dengan penanda miring/abu-abu (sehingga jumlah anggota tetap seimbang), tetapi <strong>tidak diberi tugas piket</strong> dan <strong>tidak dicatat ke riwayat</strong>.</p>
+          <ul>
+            <li>Dengan tanda kutip: <code>Budi "izin"</code> atau <code>Tiara "ga enak badan"</code></li>
+            <li>Dengan tanda kurung: <code>Citra (sakit)</code></li>
+            <li>Dengan tanda hubung berspasi: <code>Andi - izin keluarga</code></li>
+            <li>Tanpa alasan: <code>Dewi</code> (akan tampil sebagai <code>Dewi (tidak hadir)</code>)</li>
+          </ul>
+          <p class="guide-note">Walau nama siswa tersebut belum ditulis di <em>Daftar nama</em>, sistem tetap otomatis memasukkannya. Pencocokan nama tidak membedakan huruf besar/kecil.</p>
+        </div>
+
+        <div class="guide-block">
+          <h3>3. Aturan &ldquo;Jangan Disatukan&rdquo;</h3>
+          <p>Tulis pasangan yang ingin dipisahkan dengan koma atau titik koma, satu aturan per baris. Contoh: <code>Andi, Budi</code>.</p>
+        </div>
+
+        <div class="guide-block">
+          <h3>4. Bagikan ke WhatsApp &amp; Simpan PDF</h3>
+          <ul>
+            <li><strong>Salin untuk WhatsApp:</strong> menyalin format rapi siap tempel ke grup.</li>
+            <li><strong>Kirim ke WhatsApp:</strong> membuka WhatsApp langsung dengan teks terisi.</li>
+            <li><strong>Simpan PDF:</strong> membuka tampilan cetak A4 rapi tanpa tombol/form — cukup pilih <em>&ldquo;Simpan sebagai PDF&rdquo;</em> pada dialog browser.</li>
+          </ul>
+        </div>
+
+        <div class="guide-block">
+          <h3>5. Jeda 4 Detik &amp; Penyimpanan Lokal</h3>
+          <ul>
+            <li>Semua tombol aksi punya <strong>jeda 4 detik</strong> anti-spam (tombol <strong>Acak</strong> dan <strong>Kunci hasil</strong> saling mengunci).</li>
+            <li>Seluruh data dan riwayat disimpan lokal di browser perangkat ini (<code>localStorage</code>), tanpa server dan tanpa mengirim data ke mana pun.</li>
+            <li><strong>Reset riwayat</strong> menghapus catatan pasangan/kelompok/tugas tanpa menghapus daftar nama.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-ok-panduan" class="primary" type="button">Mengerti, Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer konsisten portofolio -->
+  <footer class="site-footer no-print">
+    <p>&copy; 2026 Muhamad Adji Atmajaya | Graphic Design &amp; Tech Enthusiast</p>
+  </footer>
+
+  <!-- Tombol Back to Top mengambang -->
+  <button id="btn-top" class="back-to-top no-print" type="button" aria-label="Kembali ke atas" title="Kembali ke atas" hidden>&uarr;</button>
+
+  <script src="script.js"></script>
+</body>
+</html>
